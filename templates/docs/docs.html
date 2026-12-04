@@ -107,6 +107,7 @@
             <a href="#distributions">Distributions and Matrices</a>
             <a href="#mds">Multidimensional Scaling Models (MDS)</a>
             <a href="#unmixing">Unmixing Models</a>
+            <a href="#nmf">Non-negative Matrix Factorization</a>
             <a href="#hafnium">Hafnium Plotter</a>
 			<a href="#multivariate">Multivariate Data</a>
             <a href="#future-steps">Future Steps</a>
@@ -257,6 +258,37 @@
                     Contributions Table. When you use the <b>Unmix</b> dialog, you have to have your data formatted
                     a certain way. The sink sample must be the first (leftmost) sample in your spreadsheet. Then all the
                     source samples can be in whatever order you want.
+                </p>
+            </section>
+            <br />
+            <section id="nmf">
+                <h3>Non-negative Matrix Factorization (NMF)</h3>
+                <p>
+                    Unmixing needs you to know the sources. NMF (Saylor et al., 2019) does not: given several sink
+                    samples, it finds a smaller set of source age distributions and the proportion of each source in
+                    each sink that together reproduce the sinks. Select at least as many samples as the number of
+                    sources you want, then choose the <b>Number of Sources</b>. Every selected sample is treated as a
+                    sink, so there is no first-sample convention as in unmixing.
+                </p>
+                <p>
+                    There are three <b>Methods</b>. <b>Hybrid</b> (the default) uses DZnmf's model, in which each
+                    source and each sample's proportions sum to 1, but starts from a deterministic point, so it gives
+                    the same answer every time and is fast. In testing on 25 Grand Canyon samples it matched the fit of
+                    the best of five DZnmf runs at every number of sources from 2 to 8. <b>DZnmf</b> follows Saylor et
+                    al. (2019) step for step. It starts from random weights, so the model is run several times
+                    (<b>Random Starts</b>) and the best fit kept; this is slower, especially at higher numbers of
+                    sources. <b>Coordinate descent</b> is the algorithm used by detritalPy's NMF. You can factorize
+                    PDPs (as DZnmf does) or KDEs, using the age range and KDE bandwidth in Project Settings.
+                </p>
+                <p>
+                    The outputs are a Sources Graph (the distributions the model found), a Proportions Table and
+                    Graph (the percent of each source in each sample), a Fit Table (R², likeness, KS D and Kuiper V
+                    between each sample and its reconstruction, with the mean and standard deviation), and a Fit versus
+                    Number of Sources graph. The last one factorizes at every number of sources from 2 up to a limit
+                    you choose, which helps pick how many sources to use: look for where adding a source stops
+                    improving the fit much. Keep in mind that NMF solutions are not unique, and that several numbers of
+                    sources can fit almost equally well with different sources, so interpret the sources geologically
+                    before relying on them. Results are reproducible: the random starts use a fixed seed.
                 </p>
             </section>
             <br />

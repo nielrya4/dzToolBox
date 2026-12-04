@@ -44,6 +44,19 @@
             } },
             flags: { refine: "unmix_refine" },
         },
+        "nmf": {
+            modal: "nmf_modal", samples: "nmf_sample_select",
+            // The method first: changing it shows or hides the random-starts option
+            fields: {
+                method: "nmf_method", nSources: "nmf_n_sources", nStarts: "nmf_n_starts",
+                distribution: "nmf_distribution", maxSources: "nmf_max_sources", outputTitle: "nmf_output_title",
+            },
+            checks: { outputType: {
+                sources_graph: "nmf_output_sources", proportions_table: "nmf_output_props_table",
+                proportions_graph: "nmf_output_props_graph", fit_table: "nmf_output_fit",
+                rank_graph: "nmf_output_rank",
+            } },
+        },
         "mda": {
             modal: "mda_modal", samples: "mda_sample_select",
             // The preset first: changing it resets the options below to "Preset default"

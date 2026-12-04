@@ -15,7 +15,7 @@ from utils import embedding
 from utils import monte_carlo_optimized
 from dz_lib import univariate, bivariate, config as dz_config
 from dz_lib.bivariate.distributions import *
-from dz_lib.univariate import mds, unmix, distributions, mda, metrics, histograms
+from dz_lib.univariate import mds, unmix, nmf, distributions, mda, metrics, histograms
 from dz_lib.univariate.mda import core as mda_core
 from dz_lib.univariate.mda import mla as mda_mla
 from dz_lib.utils import data, matrices
@@ -625,6 +625,118 @@ def register(app):
                 return jsonify({"outputs": "method not allowed"})
         else:
             return jsonify({"outputs": "access_denied"})
+
+    @app.route('/projects/<int:project_id>/outputs/new/nmf', methods=['GET'])
+    @login_required
+    def new_nmf(project_id):
+        if not database.owns_file(project_id):
+            return jsonify({"outputs": "access_denied"})
+        project = __get_project(project_id)
+        _configure_dz_lib(project)  # Apply project sigma settings
+        output_title = request.args.get("outputTitle", "") or "Non-negative Matrix Factorization"
+        method = request.args.get("method", "hybrid")
+        if method not in nmf.PRESETS:
+            return jsonify({"error": f"Unknown method '{method}'"}), 400
+        distribution = request.args.get("distribution", "pdp")
+        if distribution not in ("pdp", "kde"):
+            return jsonify({"error": f"Unknown distribution '{distribution}'"}), 400
+        try:
+            n_sources = int(request.args.get("nSources", 3))
+            max_sources = int(request.args.get("maxSources", 8))
+            n_starts = int(request.args.get("nStarts", 5))
+        except ValueError:
+            return jsonify({"error": "nSources, maxSources and nStarts must be whole numbers"}), 400
+        output_types = request.args.getlist("outputType")
+        sample_names = request.args.getlist("sampleNames")
+
+        spreadsheet_data = spreadsheet.text_to_array(project.data)
+        loaded_samples = project.settings.age_settings.exclude_grains(data.read_1d_samples(spreadsheet_data))
+        active_samples = []
+        for sample in loaded_samples:
+            sample.name = __clean_sample_name(sample.name)
+            if sample.name in sample_names:
+                active_samples.append(sample)
+        n_sinks = len(active_samples)
+        if n_sources < 2 or n_sources > n_sinks:
+            return jsonify({"error": f"Choose between 2 and {n_sinks} sources (the number of selected samples)"}), 400
+
+        # One distribution per sample on a common age grid, each summing to 1
+        x_min = project.settings.age_settings.min_age
+        x_max = project.settings.age_settings.max_age
+        if distribution == "kde":
+            bandwidth = float(project.settings.statistical_settings.kde_bandwidth)
+            sink_distributions = [distributions.kde_function(s, bandwidth, x_min, x_max) for s in active_samples]
+        else:
+            sink_distributions = [distributions.pdp_function(s, x_min, x_max) for s in active_samples]
+        X = np.column_stack([np.asarray(d.y_values, dtype=float) for d in sink_distributions])
+        if not np.isfinite(X).all():
+            return jsonify({"error": "A selected sample has no grains inside the project's age range"}), 400
+        x_values = sink_distributions[0].x_values
+        sink_names = [s.name for s in active_samples]
+
+        # Only DZnmf starts from random weights; the other methods give the same answer every time.
+        # The seed is fixed so a project always produces the same output.
+        random_start = nmf.PRESETS[method]["init"] == "random"
+        n_starts = max(1, min(n_starts, 10)) if random_start else 1
+        method_label = {"hybrid": "hybrid method", "dznmf": f"DZnmf, best of {n_starts}",
+                        "detritalpy": "coordinate descent"}[method]
+        try:
+            sweep = None
+            if "rank_graph" in output_types:
+                top_rank = min(max(max_sources, n_sources), n_sinks)
+                sweep = nmf.rank_sweep(X, top_rank, min_sources=2, n_starts=n_starts, seed=0, preset=method)
+                result = sweep[n_sources - 2]
+            else:
+                result = nmf.factorize(X, n_sources, n_starts=n_starts, seed=0, preset=method)
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+
+        graph_settings = project.settings.graph_settings
+        font_path = f'static/global/fonts/{graph_settings.font_name}.ttf'
+        graph_title = f"{output_title} ({n_sources} sources, {method_label})"
+        proportions = nmf.proportions_frame(result, sink_names)
+
+        def graph_output(fig):
+            output_id = secrets.token_hex(15)
+            output_data = embedding.embed_graph(
+                fig=fig, output_id=output_id, project_id=project_id,
+                fig_type="matplotlib", img_format='svg', download_formats=['svg', 'png'])
+            return {"output_id": output_id, "output_type": "graph", "output_data": output_data}
+
+        def table_output(dataframe):
+            output_id = secrets.token_hex(15)
+            output_data = embedding.embed_matrix(
+                dataframe=dataframe, output_id=output_id, project_id=project_id,
+                download_formats=['xlsx', 'xls', 'csv'])
+            return {"output_id": output_id, "output_type": "matrix", "output_data": output_data}
+
+        pending_outputs = []
+        if "sources_graph" in output_types:
+            pending_outputs.append(graph_output(distributions.distribution_graph(
+                distributions=nmf.source_distributions(result, x_values),
+                stacked=graph_settings.stack_graphs == "true",
+                legend=graph_settings.legend == "true",
+                title=graph_title,
+                font_path=font_path, font_size=graph_settings.font_size,
+                fig_width=graph_settings.figure_width, fig_height=graph_settings.figure_height,
+                color_map=graph_settings.color_map,
+                x_min=x_min, x_max=x_max,
+                modes_labeled=graph_settings.modes_labeled, fill=graph_settings.fill == "true")))
+        if "proportions_table" in output_types:
+            pending_outputs.append(table_output(proportions.round(2).rename_axis(columns="Sample Name")))
+        if "proportions_graph" in output_types:
+            pending_outputs.append(graph_output(nmf.proportions_graph(
+                proportions, title=graph_title, font_path=font_path, font_size=graph_settings.font_size,
+                fig_width=graph_settings.figure_width, fig_height=graph_settings.figure_height,
+                color_map=graph_settings.color_map)))
+        if "fit_table" in output_types:
+            pending_outputs.append(table_output(nmf.fit_table(result, sink_names)))
+        if "rank_graph" in output_types:
+            pending_outputs.append(graph_output(nmf.rank_graph(
+                nmf.rank_summary(sweep), title=f"{output_title} ({method_label})", font_path=font_path,
+                font_size=graph_settings.font_size, fig_width=graph_settings.figure_width,
+                fig_height=graph_settings.figure_height)))
+        return jsonify({"outputs": pending_outputs})
 
     @app.route('/projects/<int:project_id>/outputs/new/matrix', methods=['GET'])
     @login_required

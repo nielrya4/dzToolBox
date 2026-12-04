@@ -100,6 +100,17 @@ Inverse modeling to estimate source contributions to a mixed sediment sample.
 **Citations:**
 - Sundell, K.E., and Saylor, J.E., 2017, Unmixing detrital geochronology age distributions: Geochemistry, Geophysics, Geosystems, v. 18, p. 2872–2886, doi:10.1002/2016GC006774.
 
+### Non-negative Matrix Factorization (NMF)
+
+Factors a set of sink age distributions into source distributions and the proportion of each source in each sink, without the sources being known in advance. The DZnmf method follows Saylor et al. (2019); the coordinate-descent method follows the algorithm of Cichocki and Phan (2009), as used in detritalPy; the hybrid method uses DZnmf's model with the SVD-based initialization of Boutsidis and Gallopoulos (2008).
+
+**Citations:**
+- Saylor, J.E., Sundell, K.E., and Sharman, G.R., 2019, Characterizing sediment sources by non-negative matrix factorization of detrital geochronological data: Earth and Planetary Science Letters, v. 512, p. 46–58.
+- Kim, H., and Park, H., 2008, Nonnegative matrix factorization based on alternating nonnegativity constrained least squares and active set method: SIAM Journal on Matrix Analysis and Applications, v. 30, p. 713–730.
+- Van Benthem, M.H., and Keenan, M.R., 2004, Fast algorithm for the solution of large-scale non-negativity-constrained least squares problems: Journal of Chemometrics, v. 18, p. 441–450.
+- Boutsidis, C., and Gallopoulos, E., 2008, SVD based initialization: A head start for nonnegative matrix factorization: Pattern Recognition, v. 41, p. 1350–1362.
+- Cichocki, A., and Phan, A.-H., 2009, Fast local algorithms for large scale nonnegative matrix and tensor factorizations: IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences, v. E92-A, p. 708–721.
+
 ---
 
 ## Multivariate Analysis
@@ -138,6 +149,7 @@ Two-dimensional kernel density estimation for quantitative comparison of bivaria
 | Kuiper Test | Kuiper (1960); Press et al. (2007) |
 | MDS | Vermeesch (2013) |
 | Unmixing | Sundell & Saylor (2017) |
+| NMF | Saylor et al. (2019); Kim & Park (2008); Van Benthem & Keenan (2004); Boutsidis & Gallopoulos (2008); Cichocki & Phan (2009) |
 | Tensor Factorization | Graham et al. (2025) |
 | 2D Heatmap/Bivariate KDE | Sundell & Saylor (2021) |
 

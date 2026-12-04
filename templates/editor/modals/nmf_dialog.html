@@ -1,0 +1,444 @@
+{% from "global/sample_select.html" import sample_select with context %}
+{% from "global/citations.html" import citation_info %}
+
+<div id="nmf_modal" class="modal">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="background: #ffffff !important; overflow: hidden; border-radius: 12px; border: none;">
+            <div class="frame" style="background: #ffffff !important; color: #212529 !important;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #2c3e50, #3498db) !important; color: white !important; border-radius: 0;">
+                    <h5 class="modal-title" style="color: white !important;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; vertical-align: text-bottom;">
+                            <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                        Non-negative Matrix Factorization
+                        {{ citation_info(
+                            description="Factor a set of sink age distributions into a smaller number of source distributions and the proportions of each source in each sink, without knowing the sources in advance.",
+                            citations=[
+                                "Saylor, J.E., Sundell, K.E., and Sharman, G.R., 2019, Characterizing sediment sources by non-negative matrix factorization of detrital geochronological data: Earth and Planetary Science Letters, v. 512, p. 46–58.",
+                                "Kim, H., and Park, H., 2008, Nonnegative matrix factorization based on alternating nonnegativity constrained least squares and active set method: SIAM Journal on Matrix Analysis and Applications, v. 30, p. 713–730.",
+                                "Van Benthem, M.H., and Keenan, M.R., 2004, Fast algorithm for the solution of large-scale non-negativity-constrained least squares problems: Journal of Chemometrics, v. 18, p. 441–450.",
+                                "Boutsidis, C., and Gallopoulos, E., 2008, SVD based initialization: A head start for nonnegative matrix factorization: Pattern Recognition, v. 41, p. 1350–1362.",
+                                "Cichocki, A., and Phan, A.-H., 2009, Fast local algorithms for large scale nonnegative matrix and tensor factorizations: IEICE Transactions on Fundamentals, v. E92-A, p. 708–721."
+                            ]
+                        ) }}
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0" style="background: #ffffff !important;">
+                    <div class="nmf-container" style="background: #ffffff !important;">
+                        <!-- Sidebar Navigation -->
+                        <nav class="nmf-sidebar" style="background: #f8f9fa !important;">
+                            <ul class="nmf-nav" style="background: #f8f9fa !important;">
+                                <li class="nmf-nav-item active" data-panel="samples">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                    <span>Samples</span>
+                                </li>
+                                <li class="nmf-nav-item" data-panel="options">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                    </svg>
+                                    <span>Options</span>
+                                </li>
+                                <li class="nmf-nav-item" data-panel="outputs">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                                    <span>Outputs</span>
+                                </li>
+                            </ul>
+                        </nav>
+
+                        <!-- Content Panels -->
+                        <div class="nmf-content" style="background: #ffffff !important; color: #212529 !important;">
+                            <!-- Samples Panel -->
+                            <div class="nmf-panel active" id="nmf-panel-samples" style="background: #ffffff !important; color: #212529 !important;">
+                                <h6 class="nmf-panel-title" style="color: #212529 !important;">Select Samples</h6>
+                                <p class="nmf-panel-description">Choose the sink samples to factorize. Unlike unmixing, no source samples are needed: the sources are what the model finds. You need at least as many samples as sources.</p>
+
+                                <div class="nmf-group">
+                                    <label class="nmf-label">Output Title</label>
+                                    <input type="text" id="nmf_output_title" name="nmf_output_title" class="form-control nmf-input" placeholder="e.g., Grand Canyon Sources">
+                                </div>
+
+                                <div class="nmf-group">
+                                    <label class="nmf-label">Samples</label>
+                                    {{ sample_select(id="nmf_sample_select", sender="nmf_link", event='click', multi_select=True) }}
+                                </div>
+                            </div>
+
+                            <!-- Options Panel -->
+                            <div class="nmf-panel" id="nmf-panel-options" style="background: #ffffff !important; color: #212529 !important;">
+                                <h6 class="nmf-panel-title" style="color: #212529 !important;">Model Options</h6>
+                                <p class="nmf-panel-description">Configure how the factorization is computed.</p>
+
+                                <div class="nmf-group">
+                                    <label class="nmf-label" for="nmf_n_sources">Number of Sources</label>
+                                    <input type="number" id="nmf_n_sources" name="nmf_n_sources" class="form-control nmf-input" value="3" min="2" step="1">
+                                    <small class="nmf-hint">How many source distributions to find. Use the fit-versus-sources graph (Outputs) to choose: look for where adding a source stops improving the fit much.</small>
+                                </div>
+
+                                <div class="nmf-group">
+                                    <label class="nmf-label" for="nmf_method">Method</label>
+                                    <select name="nmf_method" id="nmf_method" class="form-select nmf-input">
+                                        <option value="hybrid" selected>Hybrid (fast, same result every time)</option>
+                                        <option value="dznmf">DZnmf (random starts)</option>
+                                        <option value="detritalpy">Coordinate descent (detritalPy-style)</option>
+                                    </select>
+                                    <small class="nmf-hint"><b>Hybrid</b> uses DZnmf's model (each source and each sample's proportions sum to 1) from a deterministic starting point, and reached the same fit as the best of five DZnmf runs in testing. <b>DZnmf</b> follows Saylor et al. (2019) step for step; it starts from random weights, so it is run several times and the best fit kept, and it is slower. <b>Coordinate descent</b> follows the scikit-learn-style algorithm used by detritalPy and gives the same answer every time.</small>
+                                </div>
+
+                                <div class="nmf-group" id="nmf_starts_group" style="display: none;">
+                                    <label class="nmf-label" for="nmf_n_starts">Random Starts</label>
+                                    <input type="number" id="nmf_n_starts" name="nmf_n_starts" class="form-control nmf-input" value="5" min="1" max="10" step="1">
+                                    <small class="nmf-hint">DZnmf is run this many times from different random starts and the lowest-residual result is kept (1 to 10). More starts take proportionally longer.</small>
+                                </div>
+
+                                <div class="nmf-group">
+                                    <label class="nmf-label" for="nmf_distribution">Distribution</label>
+                                    <select name="nmf_distribution" id="nmf_distribution" class="form-select nmf-input">
+                                        <option value="pdp" selected>Probability density plots (PDP)</option>
+                                        <option value="kde">Kernel density estimates (KDE)</option>
+                                    </select>
+                                    <small class="nmf-hint">What is factorized. DZnmf uses PDPs. KDEs use the KDE bandwidth in Project Settings. Both use the age range in Project Settings.</small>
+                                </div>
+
+                                <div class="nmf-group">
+                                    <label class="nmf-label" for="nmf_max_sources">Largest Number of Sources for the Fit Graph</label>
+                                    <input type="number" id="nmf_max_sources" name="nmf_max_sources" class="form-control nmf-input" value="8" min="2" step="1">
+                                    <small class="nmf-hint">The fit-versus-sources graph factorizes at every number of sources from 2 up to this value (or the number of samples, if smaller).</small>
+                                </div>
+                            </div>
+
+                            <!-- Outputs Panel -->
+                            <div class="nmf-panel" id="nmf-panel-outputs" style="background: #ffffff !important; color: #212529 !important;">
+                                <h6 class="nmf-panel-title" style="color: #212529 !important;">Output Types</h6>
+                                <p class="nmf-panel-description">Select which outputs to generate.</p>
+
+                                <div class="nmf-outputs-grid">
+                                    <label class="nmf-output-checkbox">
+                                        <input type="checkbox" id="nmf_output_sources" checked>
+                                        <span class="nmf-output-info">
+                                            <strong>Sources Graph</strong>
+                                            <small>The source age distributions the model found</small>
+                                        </span>
+                                    </label>
+                                    <label class="nmf-output-checkbox">
+                                        <input type="checkbox" id="nmf_output_props_table" checked>
+                                        <span class="nmf-output-info">
+                                            <strong>Proportions Table</strong>
+                                            <small>Percent of each source in each sample</small>
+                                        </span>
+                                    </label>
+                                    <label class="nmf-output-checkbox">
+                                        <input type="checkbox" id="nmf_output_props_graph" checked>
+                                        <span class="nmf-output-info">
+                                            <strong>Proportions Graph</strong>
+                                            <small>Stacked bars of the percent of each source in each sample</small>
+                                        </span>
+                                    </label>
+                                    <label class="nmf-output-checkbox">
+                                        <input type="checkbox" id="nmf_output_fit" checked>
+                                        <span class="nmf-output-info">
+                                            <strong>Fit Table</strong>
+                                            <small>How well each sample is reproduced: R², likeness, KS D and Kuiper V</small>
+                                        </span>
+                                    </label>
+                                    <label class="nmf-output-checkbox">
+                                        <input type="checkbox" id="nmf_output_rank" checked>
+                                        <span class="nmf-output-info">
+                                            <strong>Fit versus Number of Sources</strong>
+                                            <small>Mean fit at every number of sources, to help choose how many to use</small>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="background: #ffffff !important;">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="nmf_send_args();">Create Model</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* NMF Modal Styles */
+.nmf-container {
+    display: flex;
+    height: 500px;
+}
+
+.nmf-sidebar {
+    width: 160px;
+    border-right: 1px solid #e9ecef;
+    flex-shrink: 0;
+    overflow-y: auto;
+}
+
+.nmf-nav {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+}
+
+.nmf-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    color: #495057 !important;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+    font-size: 0.9rem;
+}
+
+.nmf-nav-item:hover {
+    background: #f1f3f4;
+    color: #212529 !important;
+}
+
+.nmf-nav-item.active {
+    background: #ffffff;
+    color: #212529 !important;
+    border-left-color: #495057;
+    font-weight: 600;
+}
+
+.nmf-nav-item svg {
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+.nmf-nav-item.active svg {
+    opacity: 1;
+}
+
+.nmf-content {
+    flex: 1;
+    padding: 1.25rem;
+    overflow-y: auto;
+    max-height: 500px;
+}
+
+.nmf-panel {
+    display: none;
+}
+
+.nmf-panel.active {
+    display: block;
+    animation: nmfFadeIn 0.2s ease;
+}
+
+@keyframes nmfFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.nmf-panel-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.nmf-panel-description {
+    color: #6c757d !important;
+    font-size: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.nmf-group {
+    margin-bottom: 1rem;
+}
+
+.nmf-label {
+    display: block;
+    font-weight: 500;
+    color: #212529 !important;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+}
+
+.nmf-input {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+    background: #ffffff !important;
+    color: #212529 !important;
+}
+
+.nmf-hint {
+    display: block;
+    color: #6c757d !important;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+/* Outputs Grid */
+.nmf-outputs-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nmf-output-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #ffffff !important;
+}
+
+.nmf-output-checkbox:hover {
+    border-color: #adb5bd;
+}
+
+.nmf-output-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #198754;
+}
+
+.nmf-output-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.nmf-output-info strong {
+    font-size: 0.9rem;
+    color: #212529 !important;
+}
+
+.nmf-output-info small {
+    font-size: 0.75rem;
+    color: #6c757d !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nmf-container {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .nmf-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .nmf-nav {
+        display: flex;
+        overflow-x: auto;
+        padding: 0.5rem;
+    }
+
+    .nmf-nav-item {
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 12px;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+    }
+
+    .nmf-nav-item.active {
+        border-left-color: transparent;
+        border-bottom-color: #495057;
+    }
+}
+</style>
+
+<script>
+// NMF panel navigation
+document.querySelectorAll('.nmf-nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+        document.querySelectorAll('.nmf-nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+
+        const panelId = 'nmf-panel-' + this.dataset.panel;
+        document.querySelectorAll('.nmf-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(panelId).classList.add('active');
+    });
+});
+
+// Random starts only apply to DZnmf
+document.getElementById('nmf_method').addEventListener('change', function() {
+    document.getElementById('nmf_starts_group').style.display = this.value === 'dznmf' ? 'block' : 'none';
+});
+
+// Send NMF arguments
+const nmfSampleList = document.getElementById("nmf_sample_select");
+
+function nmf_send_args() {
+    var selectedSamples = [];
+    var nmfCheckboxes = nmfSampleList.querySelectorAll(".sample-checkbox");
+    for (var i = 0; i < nmfCheckboxes.length; i++) {
+        if (nmfCheckboxes[i].checked) {
+            selectedSamples.push(nmfCheckboxes[i].value);
+        }
+    }
+
+    var nSources = parseInt(document.getElementById("nmf_n_sources").value, 10);
+    if (selectedSamples.length < 2) {
+        alert('Please select at least two samples to factorize.');
+        return;
+    }
+    if (!(nSources >= 2)) {
+        alert('The number of sources must be at least 2.');
+        return;
+    }
+    if (nSources > selectedSamples.length) {
+        alert('You selected ' + selectedSamples.length + ' samples, so at most ' + selectedSamples.length + ' sources can be found. Select more samples or lower the number of sources.');
+        return;
+    }
+
+    // Gather output types
+    const nmfOutputsSelect = [];
+    if (document.getElementById('nmf_output_sources').checked) nmfOutputsSelect.push('sources_graph');
+    if (document.getElementById('nmf_output_props_table').checked) nmfOutputsSelect.push('proportions_table');
+    if (document.getElementById('nmf_output_props_graph').checked) nmfOutputsSelect.push('proportions_graph');
+    if (document.getElementById('nmf_output_fit').checked) nmfOutputsSelect.push('fit_table');
+    if (document.getElementById('nmf_output_rank').checked) nmfOutputsSelect.push('rank_graph');
+
+    if (nmfOutputsSelect.length === 0) {
+        alert('Please select at least one output type.');
+        return;
+    }
+
+    var encodedSamples = selectedSamples.map(s => encodeURIComponent(s));
+    var queryString = "/projects/{{ project_id }}/outputs/new/nmf?sampleNames="
+        + encodedSamples.join("&sampleNames=")
+        + "&nSources=" + nSources
+        + "&method=" + encodeURIComponent(document.getElementById("nmf_method").value)
+        + "&nStarts=" + encodeURIComponent(document.getElementById("nmf_n_starts").value)
+        + "&distribution=" + encodeURIComponent(document.getElementById("nmf_distribution").value)
+        + "&maxSources=" + encodeURIComponent(document.getElementById("nmf_max_sources").value)
+        + "&outputType=" + nmfOutputsSelect.join("&outputType=");
+
+    var nmfOutputTitle = document.getElementById("nmf_output_title").value;
+    if (nmfOutputTitle !== "") {
+        queryString += "&outputTitle=" + encodeURIComponent(nmfOutputTitle);
+    }
+    var nmfModal = bootstrap.Modal.getInstance(document.getElementById('nmf_modal'));
+    if (nmfModal) {
+        nmfModal.hide();
+    }
+    generateOutput(queryString);
+}
+
+// Focus on input when modal opens
+document.getElementById('nmf_modal').addEventListener('shown.bs.modal', function() {
+    document.getElementById('nmf_output_title').focus();
+});
+</script>
